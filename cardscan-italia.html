@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CardScan Italia</title>
+<style>
+:root{color-scheme:dark;--bg:#0B0B0C;--card:#161618;--line:#262629;--y:#FACC15;--g:#22C55E;--t:#fff;--m:#9CA3AF}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);padding:calc(64px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));max-width:520px;margin:auto}
+header,nav{position:fixed;left:0;right:0;background:var(--bg);z-index:5;display:flex;justify-content:space-between;align-items:center;border:0 solid var(--line)}
+header{top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom-width:1px}
+nav{bottom:0;border-top-width:1px;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--m);padding:12px 0;font-size:12px}nav button b{display:block;font-size:20px}nav .on{color:var(--y)}
+button,input,select{font-size:15px;color:var(--t)}
+.b{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.p{background:var(--y);color:#000;border:0;font-weight:700}
+.w{width:100%;margin-top:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+input:not([type=range]):not([type=checkbox]),select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.m{color:var(--m);font-size:13px}.big{font-size:36px;font-weight:800;color:var(--y)}
+h2{font-size:18px;margin:8px 0}
+.car{display:flex;gap:10px;overflow-x:auto}.car>div{flex:0 0 105px;font-size:12px}.car img{width:100%;border-radius:8px}
+.th{width:48px;height:67px;object-fit:cover;border-radius:6px}
+.hero{display:block;width:55%;margin:12px auto;border-radius:12px}
+.full{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+.full>div{max-width:480px;margin:auto}
+.stage{position:relative;width:min(100%,42vh);margin:10px auto;aspect-ratio:5/7;overflow:hidden;border-radius:10px;background:#000}
+.stage video,.stage canvas{width:100%;height:100%;object-fit:cover;display:block;touch-action:none}
+.frame{position:absolute;inset:8%;border:3px solid #fff;border-radius:12px;pointer-events:none}
+.grid{position:absolute;inset:0;pointer-events:none;border:1px solid #fff;background:linear-gradient(90deg,transparent 33%,#fff8 33.3%,transparent 33.7%,transparent 66%,#fff8 66.3%,transparent 66.7%),linear-gradient(transparent 33%,#fff8 33.3%,transparent 33.7%,transparent 66%,#fff8 66.3%,transparent 66.7%)}
+input[type=range]{width:100%;height:34px;accent-color:#fb923c;background:repeating-linear-gradient(90deg,#fb923c 0 2px,transparent 2px 10px,#fff6 10px 11px,transparent 11px 20px)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--y);transition:width .6s}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#000;flex:none}
+.pill{font-size:10px;border-radius:9px;padding:4px 7px;background:var(--line);color:var(--m)}
+.a .pill{background:var(--y);color:#000}.d .pill{background:var(--g);color:#000}.a .dot,.d .dot{background:var(--y);border-color:var(--y)}
+.ok{background:var(--g);color:#000;border-radius:12px;padding:12px;font-weight:700;text-align:center}
+td{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}table{width:100%}
+a.b{display:block;text-decoration:none;color:var(--t);margin-top:8px;text-align:center}
+[hidden]{display:none!important}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-tap-highlight-color:transparent;font-family:Sora,system-ui,sans-serif}
+html{-webkit-text-size-adjust:100%}body{max-width:560px;min-height:100dvh;overflow-x:hidden;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:-30%;z-index:-1;background:radial-gradient(circle at 30% 25%,#facc1524,transparent 32%),radial-gradient(circle at 75% 70%,#7c3aed26,transparent 34%);animation:aur 12s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate(12%,8%) rotate(20deg)}}
+h2,.big,header>b{font-family:'Barlow Condensed',sans-serif!important;font-style:italic;font-weight:800}
+h2{font-size:25px}.big{font-size:52px}header>b{font-size:27px!important}header>b span{font-family:inherit!important}
+header,nav{background:#0B0B0Cd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+button,a.b{min-height:46px;position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation;transition:transform .25s cubic-bezier(.3,2.2,.5,1)}
+button:active,a.b:active,.c.row:active,.car>div:active{transform:scale(.92)}
+input,select{font-size:16px!important}
+.c{border-radius:22px;background:linear-gradient(145deg,#202024,#141416);transition:transform .2s}
+.b{border-radius:15px}.p{background:linear-gradient(110deg,#FACC15 35%,#fff3a8 50%,#FACC15 65%);background-size:250% 100%;animation:shine 3s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-40% 0}}
+nav button{z-index:1}nav svg{display:block;margin:0 auto 4px;width:24px;height:24px;transition:transform .35s cubic-bezier(.3,2.5,.5,1)}nav .on svg{transform:translateY(-4px) scale(1.25);filter:drop-shadow(0 0 7px #facc15)}
+#ind{position:fixed;bottom:env(safe-area-inset-bottom);height:3px;width:44px;border-radius:3px;background:#FACC15;z-index:6;left:0;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.hbox{border:1px solid #facc1566;background:linear-gradient(135deg,#2b2410,#161618 60%)}
+.fan{position:relative;height:190px;margin:6px 0 14px;perspective:700px}
+.fan i{position:absolute;left:50%;top:14px;width:112px;height:157px;margin-left:-56px;border-radius:12px;border:3px solid #fff;background:linear-gradient(135deg,#f43f5e,#facc15,#22c55e,#38bdf8,#a855f7);background-size:300% 300%;background-position:center;box-shadow:0 14px 30px #000a;animation:holo 5s linear infinite alternate,fl 3.5s ease-in-out infinite;transform-origin:50% 120%}
+.fan i:nth-child(1){--r:-17deg;--x:-62px}.fan i:nth-child(2){--r:17deg;--x:62px;animation-delay:-1s}.fan i:nth-child(3){--r:0deg;--x:0px;animation-delay:-2s}
+@keyframes fl{0%,100%{transform:translate(var(--x),0) rotate(var(--r))}50%{transform:translate(var(--x),-10px) rotate(calc(var(--r)*1.15))}}
+@keyframes holo{to{background-position:100% 100%}}
+.scanbtn{border-radius:40px;font-size:20px!important;animation:shine 3s linear infinite,glow 1.6s ease-in-out infinite}
+@keyframes glow{0%{box-shadow:0 0 0 0 #facc15aa}100%{box-shadow:0 0 0 18px #facc1500}}
+.car{scroll-snap-type:x mandatory;padding:6px 0}.car>div{flex-basis:122px;scroll-snap-align:start;transition:transform .2s}
+.full{animation:up .4s cubic-bezier(.2,1.1,.4,1);background:radial-gradient(circle at 50% 0,#2a2310,#0B0B0C 55%);overscroll-behavior:contain}
+@keyframes up{from{transform:translateY(100%)}}
+.stage{width:min(100%,calc(56dvh*5/7));border-radius:18px;box-shadow:0 0 40px #facc1533}
+.frame{border-color:#facc15;animation:br 1.8s ease-in-out infinite}@keyframes br{50%{inset:6%;opacity:.65}}
+.stage:has(.frame):after,.stage:has(img):after{content:"";position:absolute;left:4%;right:4%;height:3px;background:#facc15;box-shadow:0 0 22px 8px #facc1599;animation:las 1.8s ease-in-out infinite alternate}
+@keyframes las{from{top:4%}to{top:95%}}
+.st.a{border-color:#facc15;transform:scale(1.04)}.st.d{border-color:#22c55e}.a .dot{animation:glow 1s infinite}
+.bar{height:11px}.bar i{background:linear-gradient(90deg,#f59e0b,#FACC15,#fff3a8);animation:grow 1s}@keyframes grow{from{width:0}}
+.holo{width:64%;margin:16px auto;position:relative;border-radius:16px;overflow:hidden;box-shadow:0 22px 45px #000c,0 0 35px #facc1544;transition:transform .15s;touch-action:pan-y}
+.holo img{display:block;width:100%;margin:0}
+.holo:after{content:"";position:absolute;inset:0;mix-blend-mode:color-dodge;opacity:.38;background:linear-gradient(115deg,transparent 25%,#f0f 40%,#0ff 50%,#ff0 60%,transparent 75%);background-size:300% 300%;background-position:var(--gx,0) var(--gx,0)}
+.ok{animation:pop .7s cubic-bezier(.3,2.2,.5,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
+polyline{stroke-dasharray:1;animation:dr 1.6s ease-out}@keyframes dr{from{stroke-dashoffset:1}}
+.ring{width:170px;height:170px;margin:4px auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#18181b 62%,transparent 63%),conic-gradient(#22c55e calc(var(--v)*1%),#262629 0);animation:pop .7s}
+.rip{position:absolute;border-radius:50%;background:#fff6;pointer-events:none}
+body{padding-top:calc(96px + env(safe-area-inset-top))}
+.full{padding-top:calc(28px + env(safe-area-inset-top))}
+dialog{margin:auto;width:min(90vw,380px);background:#161618;color:#fff;border:1px solid #facc15;border-radius:22px;padding:20px}dialog::backdrop{background:#000b}
+.shoot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;margin-top:8px}
+.side{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:80px;font-size:13px}
+.side svg{width:52px;height:52px;padding:13px;border-radius:50%;background:#222226;border:1px solid #38383d}
+.shutter{width:88px;height:88px;border-radius:50%;border:4px solid #fff;background:none;padding:5px;animation:glow 1.8s ease-in-out infinite}
+.shutter span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#FACC15 55%,#eab308);color:#111;transition:transform .15s}
+.shutter svg{width:32px;height:32px}.shutter:active span{transform:scale(.82)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style></head><body>
+<header><b style="font-size:19px">CardScan <span style="color:var(--y)">Italia</span></b><button class="b" onclick="settings()" aria-label="Impostazioni">⚙️</button></header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div class="full" id="full" hidden><div id="fc"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{say('Memoria piena o non disponibile: elimina qualche carta.');return false}};
+let cards=load('cs_cards',[]),folders=load('cs_folders',[]),hide=load('cs_hide',false),tab='home',filter='Tutte',folder='',q='',stream,ctl,timer;
+const CONDS={sfusa:'Sfusa / Non gradata',psa8:'PSA 8',psa9:'PSA 9',psa10:'PSA 10'};
+const val=c=>c.real?.[c.cond]>0?c.real[c.cond]:(c.cond==='sfusa'&&c.db?.price>0)?c.db.price:+c.ai.prezzi?.[c.cond]?.medio||0;
+let pending=null;
+function dlg(msg,yes,copy){return new Promise(res=>{const d=document.body.appendChild(document.createElement('dialog'));d.innerHTML=`<p style="white-space:pre-line">${esc(msg)}</p>${copy?`<textarea rows="7" style="width:100%;background:#0B0B0C;color:#fff">${esc(copy)}</textarea>`:''}<div class="row" style="margin-top:14px;justify-content:flex-end">${yes?'<button class="b" value="">Annulla</button>':''}<button class="b p" value="1">${yes||'Ho capito'}</button></div>`;d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.onclose=()=>{res(d.returnValue==='1');d.remove()};d.showModal()})}
+const say=m=>dlg(m),ask=m=>dlg(m,'Elimina');
+const total=()=>cards.filter(c=>!c.sold).reduce((s,c)=>s+val(c),0);
+const money=()=>hide?'•••• €':eur(total());
+const open=h=>{$('#fc').innerHTML=h;$('#full').hidden=false;$('#full').scrollTop=0};
+const stop=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
+const close=()=>{stop();$('#full').hidden=true;render()};
+const head=t=>`<div class="row"><button class="b" onclick="close_()">✕</button><b>${t}</b><span style="width:42px"></span></div>`;
+window.close_=close;
+
+function go(t){tab=t;q='';folder='';render();scrollTo(0,0)}
+function row(c){return `<div class="c row" onclick="detail('${c.id}')"><img class="th" src="${c.img}" alt=""><div style="flex:1"><b>${esc(c.ai.nome)}</b><div class="m">${esc(c.ai.categoria)} ${c.sold?'(venduta)':''}</div></div><b>${eur(val(c))}</b><button class="b" aria-label="Elimina" onclick="event.stopPropagation();del('${c.id}')">🗑</button></div>`}
+function paint(){
+ const r=cards.filter(c=>{const k=c.ai.categoria||'';
+  return (c.ai.nome||'').toLowerCase().includes(q.toLowerCase())&&(!folder||c.folder===folder)&&
+  (tab!=='lib'||filter==='Tutte'||(filter==='Altro'?!/calcio|pok/i.test(k):new RegExp(filter==='Calcio'?'calcio':'pok','i').test(k)))});
+ const el=$('#list');if(el)el.innerHTML=r.map(row).join('')||'<p class="m">Nessuna carta qui. Scansiona la prima dalla Home.</p>';
+}
+const search=()=>`<input value="${esc(q||'')}" placeholder="Cerca tra le carte salvate" oninput="q=this.value;paint()">`;
+function render(){
+ $('#nav').innerHTML=[['home','🏠','Home'],['lib','📚','Libreria'],['grad','🔍','Grading'],['col','🗂','Collezione']].map(([k,i,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join('');
+ const v=$('#view');
+ const box=`<div class="c"><div class="row"><span class="m">Valore Totale Collezione</span><button class="b" aria-label="Mostra o nascondi" onclick="hide=!hide;save('cs_hide',hide);render()">${hide?'🙈':'👁'}</button></div><div class="big">${money()}</div></div>`;
+ if(tab==='home'){v.innerHTML=box+search()+`<h2>Scansionate di recente</h2><div class="car">${cards.slice(0,8).map(c=>`<div onclick="detail('${c.id}')"><img src="${c.img}" alt="">${esc(c.ai.nome)}</div>`).join('')||'<span class="m">Ancora nessuna scansione.</span>'}</div><button class="b p w" style="padding:20px;font-size:19px;margin-top:20px" onclick="scanner()">⌖ Scansiona una carta</button><div id="list" style="margin-top:14px" hidden></div>`;
+  v.querySelector('input').oninput=e=>{q=e.target.value;$('#list').hidden=!q;paint()};}
+ if(tab==='lib'){v.innerHTML=`<div class="row">${['Tutte','Calcio','Pokémon','Altro'].map(f=>`<button class="b ${f===filter?'p':''}" onclick="filter='${f}';render()">${f}</button>`).join('')}</div>`+search()+'<div id="list"></div>';paint()}
+ if(tab==='grad'){v.innerHTML=cards.length?`<h2>Stato di conservazione</h2><select onchange="grade(this.value)">${cards.map(c=>`<option value="${c.id}">${esc(c.ai.nome)}</option>`).join('')}</select><div id="gr"></div>`:'<p class="m">Scansiona una carta per vedere il voto di conservazione.</p>';if(cards.length)grade(cards[0].id)}
+ if(tab==='col'){v.innerHTML=box+`<h2>Cartelle</h2><div class="row"><input id="fn" placeholder="Es. Calciatori 2018-19"><button class="b p" onclick="addFolder()">Crea</button></div>`+folders.map((f,i)=>{const x=cards.filter(c=>c.folder===f);return `<div class="c row" onclick="folder=folders[${i}];paint()"><span>📁 ${esc(f)} <span class="m">(${x.length})</span></span><b>${hide?'••••':eur(x.filter(c=>!c.sold).reduce((s,c)=>s+val(c),0))}</b><button class="b" aria-label="Elimina cartella" onclick="event.stopPropagation();delFolder(${i})">🗑</button></div>`}).join('')+'<p class="m">Tocca una cartella per vedere le carte. Per assegnarle, apri la scheda della carta.</p><div id="list"></div>'}
+}
+function grade(id){const g=cards.find(c=>c.id===id).ai.grading||{};$('#gr').innerHTML=`<div class="c"><div class="big">${esc(g.voto)}/10</div>${['centratura','angoli','bordi','superficie'].map(k=>`<div class="row"><span>${k[0].toUpperCase()+k.slice(1)}</span><span>${esc(g[k])}</span></div><div class="bar"><i style="width:${Math.min(10,+g[k]||0)*10}%"></i></div>`).join('')}<p class="m">${esc(g.note)}</p><p class="m">Stima visiva dalla foto, non è una gradazione PSA.</p></div>`}
+async function del(id){if(await ask('Eliminare questa carta?')){cards=cards.filter(c=>c.id!==id);save('cs_cards',cards);render()}}
+function addFolder(){const n=$('#fn').value.trim();if(n&&!folders.includes(n)){folders.push(n);save('cs_folders',folders);render()}}
+async function delFolder(i){const f=folders[i];if(!await ask('Eliminare la cartella? Le carte restano.'))return;folders.splice(i,1);cards.forEach(c=>c.folder===f&&(c.folder=''));save('cs_folders',folders);save('cs_cards',cards);folder='';render()}
+
+function settings(){open(head('Impostazioni')+`<div class="c" style="margin-top:14px"><label>API Key di Google AI Studio<input type="password" id="key" value="${esc(load('cs_key',''))}" autocomplete="off"></label><label>Modello<select id="model">${['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'].map(m=>`<option ${m===load('cs_model','gemini-3.8-flash')?'selected':''}>${m}</option>`).join('')}</select></label><button class="b p w" onclick="save('cs_key',$('#key').value.trim());save('cs_model',$('#model').value);resume()">Salva</button><p class="m" style="margin-top:10px">Crea la chiave su aistudio.google.com. Resta salvata solo su questo dispositivo. Il piano gratuito ha limiti di utilizzo.</p></div>`)}
+
+function resume(){const p=pending;pending=null;p?analyze(p):close()}
+async function scanner(){pending=null;
+ open(head('Scanner')+`<div class="stage"><video id="vid" autoplay playsinline muted></video><div class="frame"></div></div><p class="m" id="msg" style="text-align:center">Inquadra la carta nella cornice</p><div class="shoot"><button class="side" onclick="pick()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4M15 8.5h.01"/></svg>Galleria</button><button class="shutter" onclick="shot()" aria-label="Scatta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7"/></svg></span></button><button class="side" onclick="say('Luce naturale e diffusa, niente riflessi. Sfondo scuro e uniforme. Carta piatta, fuori dalla bustina, telefono parallelo.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 00-4-10"/></svg>Consigli</button></div>`);
+ try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}}});
+  if(!$('#vid')||$('#full').hidden){s.getTracks().forEach(t=>t.stop());return}stop();stream=s;$('#vid').srcObject=s}
+ catch{const m=$('#msg');if(m)m.textContent='Fotocamera non disponibile: tocca lo scatto per usare quella del telefono, oppure Galleria.'}
+}
+function pick(cam){const f=$('#file');cam?f.setAttribute('capture','environment'):f.removeAttribute('capture');f.value='';f.click()}
+function shot(){const v=$('#vid');if(!stream||!v.videoWidth)return pick(true);const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stop();editor(c)}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);stop();editor(i)};i.onerror=()=>say('Formato non leggibile: usa una foto JPG o PNG.');i.src=u};
+
+function editor(img){
+ let zoom=100,fine=0,turn=0,x=0,y=0,mode='rot',last;
+ open(`<div class="row"><button class="b" onclick="close_()" aria-label="Annulla">✕</button><b>Modifica foto</b><button class="b p" id="yes" aria-label="Conferma">✓</button></div><div class="stage"><canvas id="cv" width="600" height="840"></canvas><div class="grid"></div></div><div id="num" style="text-align:center;color:var(--y)"></div><input type="range" id="sl" aria-label="Regolazione"><div class="row" style="margin-top:8px"><button class="b" id="mr">Ruota</button><button class="b" id="ms">Scala</button><button class="b" id="r90">↻ 90°</button></div><p class="m">Trascina la foto per centrare la carta.</p>`);
+ const cv=$('#cv'),g=cv.getContext('2d'),sl=$('#sl');
+ const draw=()=>{g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,600,840);g.translate(300+x,420+y);g.rotate((turn+fine)*Math.PI/180);const s=Math.max(600/img.width,840/img.height)*zoom/100;g.scale(s,s);g.drawImage(img,-img.width/2,-img.height/2);$('#num').textContent=mode==='rot'?fine.toFixed(1).replace('.',',')+'°':zoom+'%'};
+ const set=m=>{mode=m;Object.assign(sl,m==='rot'?{min:-90,max:90,step:.1}:{min:100,max:400,step:1});sl.value=m==='rot'?fine:zoom;$('#mr').className='b'+(m==='rot'?' p':'');$('#ms').className='b'+(m==='rot'?'':' p');draw()};
+ sl.oninput=()=>{mode==='rot'?fine=+sl.value:zoom=+sl.value;draw()};
+ $('#mr').onclick=()=>set('rot');$('#ms').onclick=()=>set('sca');$('#r90').onclick=()=>{turn=(turn+90)%360;draw()};
+ cv.onpointerdown=e=>{last=e;cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!last)return;const k=600/cv.clientWidth;x+=(e.clientX-last.clientX)*k;y+=(e.clientY-last.clientY)*k;last=e;draw()};
+ cv.onpointerup=cv.onpointercancel=()=>last=null;
+ $('#yes').onclick=()=>analyze(cv.toDataURL('image/jpeg',.85));
+ set('rot');
+}
+
+const PROMPT=`Sei un esperto valutatore del mercato collezionistico europeo. Calcola il valore reale della carta in Euro (€) basandoti sulla media effettiva dei prezzi di vendita reali su tutti i principali marketplace: eBay.it (oggetti venduti), Vinted.it, Cardmarket, Subito.it e Catawiki. Considera le condizioni reali di una carta sfusa non gradata (es. una figurina adesiva comune Calciatori Panini vale tra 0,40 € e 1,50 €; una card Adrenalyn base tra 0,30 € e 1,00 €). Evita assolutamente le quotazioni gonfiate dei venditori americani.
+Stima il prezzo a cui la carta si vende davvero (mediana delle vendite concluse, non dei prezzi richiesti): né gonfiato né al ribasso. Valuta rarità, numerazione, variante, autografo e richiesta del soggetto. Gli esempi sopra valgono solo per carte comuni: non applicarli a carte rare. Se l'affidabilità è bassa, allarga la fascia min-max.
+Se non sei sicuro di un dato scrivi "Non determinabile", senza inventare. Se l'immagine non è una carta o figurina rispondi {"errore":"motivo"}.
+Rispondi solo in JSON, in italiano, numeri con punto decimale:
+{"nome":"","nomeEN":"nome ufficiale inglese della carta (per Pokémon, Magic, Yu-Gi-Oh!)","categoria":"Calcio|Pokémon|Yu-Gi-Oh!|Magic|Basket|Altro","serie":"","soggetto":"","numero":"","squadra":"","anno":"","set":"","paese":"","lingua":"","affidabilita":"alta|media|bassa",
+"prezzi":{"sfusa":{"min":0,"medio":0,"max":0},"psa8":{"min":0,"medio":0,"max":0},"psa9":{"min":0,"medio":0,"max":0},"psa10":{"min":0,"medio":0,"max":0}},
+"storico":[6 prezzi medi stimati della carta sfusa, dal più vecchio],
+"grading":{"voto":0,"centratura":0,"angoli":0,"bordi":0,"superficie":0,"note":""}}`;
+
+async function analyze(img){
+ const key=load('cs_key','');
+ if(!key){pending=img;settings();say('Inserisci prima la tua API Key, la foto resta pronta.');return}
+ const S=[['Identificazione Carta','Scansione giocatore / soggetto...'],['Rilevamento Rarità ed Edizione','Ricerca numero carta e set...'],['Calcolo Quotazione Marketplace','Confronto prezzi su eBay, Vinted, Cardmarket...']];
+ open(`<div class="stage" style="width:45%"><canvas hidden></canvas><img src="${img}" alt="" style="width:100%"><span class="dot" style="position:absolute;top:6px;left:6px;background:var(--y)">✓</span></div><h2 style="text-align:center">Analisi dei dettagli...</h2><div class="bar"><i id="pg" style="width:5%"></i></div>${S.map(([a,b])=>`<div class="c row st"><span class="dot"></span><div style="flex:1"><b>${a}</b><div class="m">${b}</div></div><span class="pill">IN ATTESA</span></div>`).join('')}<button class="b w" id="no">Annulla</button>`);
+ const st=[...document.querySelectorAll('.st')];
+ const mark=(i,done)=>{st[i].className='c row st '+(done?'d':'a');st[i].querySelector('.pill').textContent=done?'COMPLETATO':'ANALISI';if(done)st[i].querySelector('.dot').textContent='✓'};
+ let n=0;mark(0);$('#pg').style.width='30%';
+ clearInterval(timer);timer=setInterval(()=>{if(n<2){mark(n,true);mark(++n);$('#pg').style.width=30+n*30+'%'}},1800);
+ const me=ctl=new AbortController(),limit=setTimeout(()=>me.abort('t'),60000);
+ $('#no').onclick=()=>{me.abort();close()};
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${load('cs_model','gemini-3.8-flash')}:generateContent`,{method:'POST',signal:me.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:img.split(',')[1]}}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const j=await r.json();
+  if(!r.ok)throw Error(r.status===429?'Limite gratuito raggiunto: attendi o cambia modello nelle Impostazioni.':j.error?.message||'Errore API');
+  let ai=JSON.parse(j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'{"errore":"Nessuna risposta dal modello, riprova con un\'altra foto."}');if(Array.isArray(ai))ai=ai[0];
+  if(ai.errore||!ai.prezzi)throw Error(ai.errore||'Risposta incompleta, riprova.');
+  clearInterval(timer);[0,1,2].forEach(i=>mark(i,true));$('#pg').style.width='100%';
+  const small=document.createElement('canvas');small.width=360;small.height=504;const i=new Image();i.src=img;await i.decode();small.getContext('2d').drawImage(i,0,0,360,504);
+  setTimeout(()=>{if(!me.signal.aborted)show({id:Date.now().toString(36),img:small.toDataURL('image/jpeg',.8),ai,cond:'sfusa',folder:'',sold:false},true)},600);
+ }catch(e){
+  if(me.signal.aborted&&me.signal.reason!=='t')return;
+  say('Analisi non riuscita. '+(me.signal.aborted?'Tempo scaduto, riprova.':e.message));close();
+ }finally{clearInterval(timer);clearTimeout(limit)}
+}
+
+function detail(id){show({...cards.find(c=>c.id===id)})}
+function chart(a){a=(a||[]).map(Number).filter(isFinite);if(a.length<2)return'';const lo=Math.min(...a),r=Math.max(...a)-lo||1;return `<svg viewBox="0 0 300 100" width="100%" role="img" aria-label="Andamento"><polyline fill="none" stroke="#FACC15" stroke-width="3" points="${a.map((v,i)=>`${5+i*290/(a.length-1)},${90-(v-lo)/r*80}`).join(' ')}"/></svg><div class="row m"><span>6 mesi fa: ${eur(a[0])}</span><span>Oggi: ${eur(a.at(-1))}</span></div>`}
+function show(c,fresh){
+ const a=c.ai,Q=encodeURIComponent([a.soggetto||a.nome,a.serie,a.numero].filter(v=>v&&v!=='Non determinabile').join(' '));
+ const saved=cards.some(k=>k.id===c.id);
+ open(head('Scheda carta')+`${fresh?'<div class="ok" style="margin-top:10px">Carta rilevata con successo!</div>':''}<img class="hero" src="${c.img}" alt=""><h2>${esc(a.nome)}</h2><p class="m">${esc(a.categoria)} · Affidabilità identificazione: ${esc(a.affidabilita)}</p><select id="cond">${Object.entries(CONDS).map(([k,n])=>`<option value="${k}" ${k===c.cond?'selected':''}>${n}</option>`).join('')}</select><div class="c"><span class="m">Stima multi-marketplace (AI)</span><div class="big" id="pm"></div><div id="rg"></div></div><div class="c"><b>Andamento indicativo, carta sfusa</b>${chart(a.storico)}<p class="m">Generato dall'AI, non sono vendite registrate.</p></div><div class="c"><table>${[['Categoria','categoria'],['Collezione / Serie','serie'],['Giocatore / Soggetto','soggetto'],['Numero Carta','numero'],['Squadra / Tipo','squadra'],['Anno','anno'],['Campionato / Set','set'],['Paese','paese'],['Lingua','lingua']].map(([n,k])=>`<tr><td class="m">${n}</td><td>${esc(a[k])}</td></tr>`).join('')}</table></div><b>Verifica sui marketplace</b><a class="b" target="_blank" rel="noopener" href="https://www.ebay.it/sch/i.html?_nkw=${Q}&LH_Sold=1&LH_Complete=1">eBay.it (Venduti)</a><a class="b" target="_blank" rel="noopener" href="https://www.vinted.it/catalog?search_text=${Q}">Vinted.it</a><a class="b" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${Q}+cardmarket">Cardmarket / Google Shopping</a><label class="c row" style="margin-top:12px">Segna come venduta<input type="checkbox" role="switch" id="sold" ${c.sold?'checked':''} style="width:24px;height:24px;accent-color:var(--g)"></label><select id="fold"><option value="">Nessuna cartella</option>${folders.map(f=>`<option ${f===c.folder?'selected':''}>${esc(f)}</option>`).join('')}</select><div style="position:sticky;bottom:0"><button class="b p w" id="add">${saved?'Salva modifiche':'Aggiungi alla Collezione'}</button></div>`);
+ const price=()=>{const p=a.prezzi[c.cond]||{};$('#pm').textContent=eur(p.medio);$('#rg').textContent=`Fascia ${eur(p.min)} – ${eur(p.max)}`};price();
+ $('#cond').onchange=e=>{c.cond=e.target.value;price()};
+ $('#add').onclick=()=>{c.sold=$('#sold').checked;c.folder=$('#fold').value;const old=cards;cards=saved?cards.map(k=>k.id===c.id?c:k):[c,...cards];save('cs_cards',cards)?close():cards=old};
+}
+render();
+</script><script>
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ICONS=['M3 11l9-8 9 8v10h-6v-6H9v6H3z','M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 2 15-4 1z','M11 3a8 8 0 105 14l5 5 1-2-5-4A8 8 0 0011 3zm0 3a5 5 0 110 10 5 5 0 010-10z','M2 5h8l2 3h10v12H2z'];
+const ind=document.body.appendChild(Object.assign(document.createElement('div'),{id:'ind'}));
+function stagger(el){if(still)return;[...el.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(36px) scale(.93)'},{opacity:1,transform:'none'}],{duration:480,delay:i*65,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}))}
+function count(el){if(still||hide)return;const end=total(),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=eur(end*(1-(1-k)**3));if(k<1&&el.isConnected&&!hide)requestAnimationFrame(f)})(t0)}
+function decorate(){
+ const i=['home','lib','grad','col'].indexOf(tab);
+ document.querySelectorAll('#nav b').forEach((b,n)=>b.outerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`);
+ ind.style.transform=`translateX(${(i+.5)*innerWidth/4-22}px)`;
+ const v=$('#view'),big=v.querySelector('.big');
+ if(big&&(tab==='home'||tab==='col')){big.closest('.c').classList.add('hbox');count(big)}
+ if(tab==='home'){const f=document.createElement('div');f.className='fan';f.innerHTML='<i></i><i></i><i></i>';
+  [...f.children].forEach((c,n)=>{if(cards[n])c.style.cssText=`background-image:url(${cards[n].img});background-size:cover`});
+  f.onclick=()=>{[...f.children].forEach((c,n)=>c.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -30px',rotate:'360deg'},{translate:'0 0',rotate:'360deg'}],{duration:800,delay:n*90}));navigator.vibrate?.(20)};
+  big.closest('.c').after(f);v.querySelector('.p').classList.add('scanbtn')}
+ stagger(v);
+}
+const render0=render;render=()=>{render0();decorate()};
+const grade0=grade;grade=id=>{grade0(id);const b=$('#gr .big'),n=parseFloat(b.textContent)||0;b.parentElement.querySelector('.ring')?.remove();const r=document.createElement('div');r.className='ring';r.style.setProperty('--v',n*10);b.before(r);r.append(b);stagger($('#gr .c'))};
+function tilt(h,x,y){h.style.transform=`perspective(700px) rotateY(${x*28}deg) rotateX(${-y*28}deg)`;h.style.setProperty('--gx',(x+.5)*100+'%')}
+function confetti(){if(still)return;for(let i=0;i<60;i++){const p=document.body.appendChild(document.createElement('i'));p.style.cssText=`position:fixed;z-index:20;left:50%;top:35%;width:8px;height:13px;pointer-events:none;background:${['#FACC15','#22C55E','#fff','#a855f7','#38bdf8'][i%5]}`;p.animate([{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*innerWidth}px,${Math.random()*500-150}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:900+Math.random()*900,easing:'cubic-bezier(.1,.8,.4,1)'}).onfinish=()=>p.remove()}}
+new MutationObserver((_,obs)=>{
+ const fc=$('#fc');stagger(fc);
+ const img=fc.querySelector('.hero');
+ if(img){const h=document.createElement('div');h.className='holo';img.before(h);h.append(img);img.className='';
+  h.onpointermove=e=>{const r=h.getBoundingClientRect();tilt(h,(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)};
+  h.onpointerleave=h.onpointercancel=()=>tilt(h,0,0);
+  if(!still)h.animate([{transform:'perspective(700px) rotateY(-180deg) scale(.4)'},{transform:'perspective(700px) rotateY(0) scale(1)'}],{duration:900,easing:'cubic-bezier(.2,1.2,.4,1)'})}
+ fc.querySelectorAll('polyline').forEach(p=>p.setAttribute('pathLength',1));
+ if(fc.querySelector('.ok')){confetti();navigator.vibrate?.([30,60,60])}
+ const cv=fc.querySelector('#cv');
+ if(cv){const P=new Map();let d0=0,z0=100;const sl=$('#sl');
+  const dist=()=>{const[a,b]=[...P.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+  cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,e);if(P.size===2){$('#ms').click();d0=dist();z0=+sl.value}},true);
+  cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,e);if(P.size===2){e.stopImmediatePropagation();sl.value=z0*dist()/d0;sl.dispatchEvent(new Event('input'))}},true);
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>P.delete(e.pointerId),true))}
+ obs.takeRecords();
+}).observe($('#fc'),{childList:true});
+addEventListener('deviceorientation',e=>{const h=$('#fc .holo');if(h&&!still&&e.gamma!=null)tilt(h,Math.max(-.5,Math.min(.5,e.gamma/60)),Math.max(-.5,Math.min(.5,(e.beta-45)/60)))});
+addEventListener('pointerdown',e=>{const b=e.target.closest('button,a.b');if(!b)return;navigator.vibrate?.(10);const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rip';s.style.cssText=`width:40px;height:40px;left:${e.clientX-r.left-20}px;top:${e.clientY-r.top-20}px`;b.append(s);s.animate([{transform:'scale(0)',opacity:1},{transform:'scale(9)',opacity:0}],500).onfinish=()=>s.remove()});
+render();
+</script>
+<script>
+let order='recenti',onlyFav=false;
+const key_=c=>[c.ai.nome,c.ai.serie,c.ai.numero].join('|').toLowerCase();
+const gain=c=>c.paid>0?((c.sold&&c.soldPrice>0)?c.soldPrice:val(c))-c.paid:0;
+const show0=show;
+show=(c,fresh)=>{show0(c,fresh);
+ const at=$('#sold').closest('label'),box=document.createElement('div');box.className='c';
+ box.innerHTML=`<label class="row">⭐ Preferita<input type="checkbox" id="fav" style="width:24px;height:24px;accent-color:#FACC15" ${c.fav?'checked':''}></label><label class="m">Quanto l'hai pagata (€)<input type="number" inputmode="decimal" min="0" step="0.01" id="paid" value="${+c.paid||''}"></label><label class="m">Prezzo di vendita, se venduta (€)<input type="number" inputmode="decimal" min="0" step="0.01" id="sp" value="${+c.soldPrice||''}"></label><div id="gain"></div><button class="b w" id="ad">📣 Crea annuncio di vendita</button>`;
+ at.before(box);
+ const upd=()=>{c.sold=$('#sold').checked;const g=gain(c);$('#gain').innerHTML=c.paid>0?`<b style="color:${g<0?'#f87171':'#22C55E'}">${g<0?'Perdita':'Guadagno'} ${c.sold&&c.soldPrice>0?'reale':'stimato'}: ${eur(Math.abs(g))}</b>`:''};
+ $('#fav').onchange=e=>c.fav=e.target.checked;
+ $('#paid').oninput=e=>{c.paid=+e.target.value;upd()};$('#sp').oninput=e=>{c.soldPrice=+e.target.value;upd()};
+ $('#sold').onchange=upd;$('#cond').addEventListener('change',upd);upd();
+ $('#ad').onclick=async()=>{const a=c.ai,ok=v=>v&&v!=='Non determinabile';
+  const text=[[a.nome,a.serie,a.numero].filter(ok).join(' - '),`Condizione: ${CONDS[c.cond]}`,ok(a.lingua)?`Lingua: ${a.lingua}`:'',`Prezzo: ${eur(val(c))}`,'Guarda le foto per lo stato della carta.'].filter(Boolean).join('\n');
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);say('Annuncio copiato:\n\n'+text)}}catch(e){if(e.name!=='AbortError')dlg('Tieni premuto sul testo per copiarlo:',null,text)}};
+ if(fresh){const n=cards.filter(k=>key_(k)===key_(c)).length;if(n)$('#fc .ok').insertAdjacentHTML('afterend',`<div class="c" style="border-color:#FACC15;margin-top:10px">♻️ Possibile doppione: ne hai già ${n} in collezione.</div>`)}
+};
+const paint0=paint;
+paint=()=>{paint0();const el=$('#list');if(!el||tab!=='lib')return;
+ const rows=[...el.querySelectorAll('.row')].map(r=>[r,cards.find(c=>r.getAttribute('onclick').includes(`'${c.id}'`))]);
+ if(order==='valore')rows.sort((a,b)=>val(b[1])-val(a[1]));
+ if(order==='nome')rows.sort((a,b)=>String(a[1].ai.nome).localeCompare(String(b[1].ai.nome),'it'));
+ rows.forEach(([r,c])=>{if(onlyFav&&!c.fav)return r.remove();if(c.fav)r.querySelector('b').prepend('⭐ ');el.append(r)});
+ if(onlyFav&&!el.children.length)el.innerHTML='<p class="m">Nessuna preferita. Apri una carta e attiva ⭐.</p>'};
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));Object.assign(document.createElement('a'),{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function csv(){const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};const n=v=>q((+v||0).toFixed(2).replace('.',','));
+ download('collezione.csv','\ufeff'+['Nome;Categoria;Serie;Numero;Condizione;Valore;Pagato;Venduta',...cards.map(c=>[q(c.ai.nome),q(c.ai.categoria),q(c.ai.serie),q(c.ai.numero),q(CONDS[c.cond]),n(val(c)),n(c.paid),q(c.sold?'Sì':'No')].join(';'))].join('\n'),'text/csv')}
+async function restore(file){try{const d=JSON.parse(await file.text());
+ const good=d.cards.filter(c=>/^[a-z0-9]+$/i.test(c.id)&&/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(c.img)&&c.ai&&CONDS[c.cond]&&!cards.some(k=>k.id===c.id));
+ const all=[...cards,...good],f=[...new Set([...folders,...(d.folders||[]).map(String)])];
+ if(save('cs_cards',all)&&save('cs_folders',f)){cards=all;folders=f;render();say(`Carte ripristinate: ${good.length}`)}}catch{say('File di backup non valido.')}}
+const render2=render;
+render=()=>{render2();const v=$('#view');
+ if(tab==='lib'){const d=document.createElement('div');d.className='row';d.innerHTML=`<select aria-label="Ordina">${[['recenti','Più recenti'],['valore','Valore più alto'],['nome','Nome A-Z']].map(([k,n])=>`<option value="${k}" ${k===order?'selected':''}>${n}</option>`).join('')}</select><button class="b ${onlyFav?'p':''}">⭐</button>`;
+  d.firstChild.onchange=e=>{order=e.target.value;paint()};d.lastChild.onclick=()=>{onlyFav=!onlyFav;render()};$('#list').before(d);paint()}
+ if(tab==='col'){const live=cards.filter(c=>!c.sold),top=[...live].sort((a,b)=>val(b)-val(a))[0],cats={};live.forEach(c=>cats[c.ai.categoria]=(cats[c.ai.categoria]||0)+1);
+  const m=n=>hide?'•••• €':eur(n),s=document.createElement('div');s.className='c';
+  s.innerHTML=`<h2>Statistiche</h2><div class="row"><span>Carte in collezione</span><b>${live.length}</b></div><div class="row"><span>Incasso vendite</span><b>${m(cards.filter(c=>c.sold).reduce((t,c)=>t+(c.soldPrice>0?c.soldPrice:val(c)),0))}</b></div><div class="row"><span>Guadagno o perdita</span><b>${m(cards.reduce((t,c)=>t+gain(c),0))}</b></div>${top?`<div class="row"><span>Più preziosa</span><b>${esc(top.ai.nome)}</b></div>`:''}${Object.entries(cats).map(([k,n])=>`<div class="row m"><span>${esc(k)}</span><span>${n}</span></div><div class="bar"><i style="width:${n/live.length*100}%"></i></div>`).join('')}`;
+  v.querySelector('h2').before(s);
+  v.insertAdjacentHTML('beforeend',`<h2>Backup</h2><button class="b p w" id="bk">💾 Salva backup</button><label class="b w" style="display:block;text-align:center">📂 Ripristina backup<input type="file" id="rs" accept=".json" hidden></label><button class="b w" id="cv_">📊 Esporta in Excel (CSV)</button>`);
+  $('#bk').onclick=()=>download('cardscan-backup.json',JSON.stringify({cards,folders}),'application/json');
+  $('#rs').onchange=e=>e.target.files[0]&&restore(e.target.files[0]);$('#cv_').onclick=csv}
+};
+render();
+</script>
+<script>
+const med=a=>{a=a.sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const show3=show;
+show=(c,fresh)=>{show3(c,fresh);c.real={...c.real};
+ const box=document.createElement('div');box.innerHTML=`<div class="c" id="dbbox"></div><details class="c"><summary>✏️ Correggi il prezzo a mano (facoltativo)</summary><p class="m">Apri "eBay.it (Venduti)" qui sopra e scrivi fino a 3 prezzi di carte uguali, nella stessa condizione.</p><div class="row">${[1,2,3].map(n=>`<input type="number" inputmode="decimal" min="0" step="0.01" class="rp" placeholder="€ ${n}">`).join('')}</div><button class="b p w" id="use">Usa questi prezzi</button><button class="b w" id="rm">Togli la correzione</button></details><div class="c" id="tips"></div>`;
+ $('#sold').closest('label').before(box);
+ const draw=()=>{const v=val(c),ok=c.real[c.cond]>0;$('#pm').textContent=eur(v);const web=ok&&c.web?.[c.cond],db=!ok&&c.cond==='sfusa'&&c.db,p=c.ai.prezzi[c.cond]||{};$('#pm').previousElementSibling.textContent=web?'Stima dagli annunci trovati sul web':ok?'Prezzo verificato da te':db?'Prezzo dalla banca dati Cardmarket':'Stima AI, non da banca dati';
+  $('#rg').textContent=web?web:ok?'Mediana dei prezzi che hai inserito':db?`${db.label} · rilevato il ${db.date}${db.low>0?' · minimo in vendita '+eur(db.low):''}`:`Fascia ${eur(p.min)} – ${eur(p.max)}`;
+  const where=v<3?'Vendila in un lotto con altre carte su Vinted o Subito: da sola rende poco rispetto al tempo.':v<30?'eBay o Vinted; per Pokémon, Magic e Yu-Gi-Oh! anche Cardmarket.':v<100?'eBay o Cardmarket, con foto fronte e retro e spedizione tracciata.':'Confronta eBay e Catawiki, valuta la gradazione e spedisci assicurato.';
+  $('#tips').innerHTML=`<b>💡 Consigli di vendita</b><div class="row"><span>Vendita veloce</span><b>${eur(v*.85)}</b></div><div class="row"><span>Prezzo giusto</span><b>${eur(v)}</b></div><div class="row"><span>Se puoi aspettare</span><b>${eur(v*1.15)}</b></div><p class="m">${where}<br>Proteggila con bustina e supporto rigido.</p>`;
+  $('#sp').dispatchEvent(new Event('input'))};
+ $('#use').onclick=()=>{const a=[...document.querySelectorAll('.rp')].map(i=>+i.value).filter(n=>n>0);if(!a.length)return say('Scrivi almeno un prezzo.');c.real[c.cond]=Math.round(med(a)*100)/100;if(c.web)delete c.web[c.cond];draw();say('Prezzo aggiornato. Tocca il pulsante giallo in basso per salvarlo.')};
+ $('#rm').onclick=()=>{delete c.real[c.cond];if(c.web)delete c.web[c.cond];draw()};
+ $('#cond').addEventListener('change',draw);draw()};
+const scan0=scanner;
+scanner=async()=>{await scan0();const t=stream?.getVideoTracks()[0];if(!t?.getCapabilities?.().torch||!$('#vid'))return;
+ const b=document.createElement('button');b.className='b w';b.textContent='🔦 Torcia';let on=false;b.onclick=()=>t.applyConstraints({advanced:[{torch:on=!on}]}).catch(()=>say('Torcia non disponibile.'));$('#fc').append(b)};
+const render3=render;render=()=>{render3();if(tab==='col'&&folder)paint()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream&&$('#vid'))close()});
+render();
+</script>
+<script>
+const getJ=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(12000)});if(r.status===404)return null;if(!r.ok)throw Error(r.status);return r.json()};
+const E=encodeURIComponent,num=s=>String(s??'').split('/')[0].replace(/^0+/,'').toLowerCase();
+async function lookup(a){
+ const name=a.nomeEN||a.soggetto||a.nome,cat=a.categoria||'',out=[],add=(label,price,low)=>price>0&&out.push({label,price:+price,low:+low||0});
+ if(/pok/i.test(cat)){
+  let l=await getJ(`https://api.tcgdex.net/v2/en/cards?name=eq:${E(name)}`)||[];
+  const n=num(a.numero),same=l.filter(x=>num(x.localId)===n);if(same.length)l=same;
+  const full=(await Promise.all(l.slice(0,8).map(x=>getJ(`https://api.tcgdex.net/v2/en/cards/${E(x.id)}`)))).filter(Boolean);
+  const tot=+String(a.numero).split('/')[1],fit=full.filter(x=>x.set?.cardCount?.official===tot);
+  for(const x of fit.length?fit:full){const p=x.pricing?.cardmarket;if(!p)continue;const t=`${x.set?.name} n. ${x.localId}`;
+   add(t+' · normale',p.avg30||p.trend,p.low);add(t+' · holo',p['avg30-holo']||p['trend-holo'],p['low-holo'])}
+ }else if(/magic/i.test(cat)){
+  const d=await getJ(`https://api.scryfall.com/cards/search?unique=prints&q=${E('!"'+name+'"')}`);let l=d?.data||[];
+  const same=l.filter(x=>num(x.collector_number)===num(a.numero));if(same.length)l=same;
+  for(const x of l.slice(0,10)){const t=`${x.set_name} n. ${x.collector_number}`;add(t+' · normale',x.prices.eur);add(t+' · foil',x.prices.eur_foil)}
+ }else if(/yu/i.test(cat)){
+  const d=await getJ(`https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${E(name)}`).catch(e=>{if(e.message==='400')return null;throw e});
+  add('Riferimento per il nome, non per la singola edizione',d?.data?.[0]?.card_prices?.[0]?.cardmarket_price)
+ }else return null;
+ return out}
+const show4=show;
+show=(c,fresh)=>{show4(c,fresh);const box=$('#dbbox'),redraw=()=>$('#cond').dispatchEvent(new Event('change'));
+ const pick=o=>{c.db={...o,date:new Date().toLocaleDateString('it-IT')};redraw()};
+ async function run(){
+  box.innerHTML='<b>🔎 Cerco nella banca dati...</b><div class="bar"><i style="width:70%"></i></div>';
+  const key=[c.ai.nome,c.ai.serie,c.ai.numero].join('|');
+  const mine=cards.find(k=>k.id!==c.id&&k.real?.sfusa>0&&[k.ai.nome,k.ai.serie,k.ai.numero].join('|')===key);
+  let r;try{r=await lookup(c.ai)}catch{if(box.isConnected){box.innerHTML='<p class="m">Banca dati non raggiungibile. Resta la stima AI.</p><button class="b w" id="again">Riprova</button>';$('#again').onclick=run}return}
+  if(!box.isConnected)return;
+  if(r===null){if(mine&&!c.real.sfusa){c.real.sfusa=mine.real.sfusa;redraw()}
+   box.innerHTML=`<p class="m">${mine?'Ho usato il prezzo che avevi già verificato per questa carta.':'Per questa categoria non è collegata nessuna banca dati prezzi: il valore è una stima AI.'}</p>`;return}
+  if(!r.length){box.innerHTML='<p class="m">Carta non trovata nella banca dati. Resta la stima AI.</p>';return}
+  box.innerHTML=`<b>📊 Scegli la tua versione</b><p class="m">Controlla set e finitura: il prezzo cambia molto.</p>${r.map((o,i)=>`<button class="b w row" data-i="${i}"><span style="text-align:left">${esc(o.label)}</span><b>${eur(o.price)}</b></button>`).join('')}`;
+  const btn=[...box.querySelectorAll('button')],sel=i=>{btn.forEach((b,n)=>b.style.borderColor=n===i?'#FACC15':'');pick(r[i])};
+  btn.forEach(b=>b.onclick=()=>sel(+b.dataset.i));
+  if(r.length===1)sel(0);else btn.forEach((b,i)=>{if(r[i].label===c.db?.label)b.style.borderColor='#FACC15'})
+ }
+ run()};
+</script>
+<script>
+const show5=show;
+show=(c,fresh)=>{show5(c,fresh);const l=document.createElement('a');l.className='b';l.target='_blank';l.rel='noopener';l.textContent='Subito.it';
+ l.href='https://www.subito.it/annunci-italia/vendita/usato/?q='+encodeURIComponent([c.ai.soggetto||c.ai.nome,c.ai.serie].join(' '));$('#fc a.b').after(l)};
+</script>
+</body></html>
